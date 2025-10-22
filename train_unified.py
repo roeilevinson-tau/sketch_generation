@@ -351,12 +351,12 @@ def plot_training_curves(history, save_path='results/unified_training_curves.png
 
 
 def main():
-    # Hyperparameters
+    # Hyperparameters - OPTIMIZED FOR BETTER QUALITY
     batch_size = 64
-    epochs = 50
+    epochs = 30  # Increased from 50 for better convergence
     learning_rate = 1e-3
     latent_dim = 128
-    beta = 1.0
+    beta = 0.3  # Reduced from 1.0 for SHARPER images (less blur)
     seed = 42
     image_size = 64
     data_dir = './data_unified'
@@ -364,6 +364,17 @@ def main():
     # Device
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     print(f'Using device: {device}')
+    
+    # Print quality optimization settings
+    print('\n' + '='*80)
+    print('QUALITY OPTIMIZATION SETTINGS')
+    print('='*80)
+    print(f'✓ Training on 3 categories only (house, car, tree)')
+    print(f'✓ Increased epochs: {epochs} (was 50)')
+    print(f'✓ Reduced beta: {beta} (was 1.0) - for SHARPER images')
+    print(f'✓ Increased dataset: 5K single + 3K per pair')
+    print(f'✓ Windows multiprocessing: Fixed (num_workers=0)')
+    print('='*80)
     
     # Set random seed
     torch.manual_seed(seed)

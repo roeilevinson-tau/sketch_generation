@@ -17,9 +17,9 @@
 % Title information
 \title{\textbf{Text-Conditioned Sketch Generation Using\\Conditional VAE with CLIP Embeddings}}
 \author{
-    [Your Name] \\
-    ID: [Your ID] \\
-    Email: [Your Email]
+    Roei Levinson \\
+    206776304 \\
+    roeil@mail.tau.ac.il
 }
 \date{\today}
 
@@ -31,7 +31,7 @@
 % ABSTRACT
 % ============================================================================
 \begin{abstract}
-This paper presents a text-conditioned sketch generation system that combines Conditional Variational Autoencoders (C-VAE) with CLIP text embeddings to generate sketches from natural language descriptions. Text-to-image generation has seen remarkable progress with large-scale models like DALL-E and Stable Diffusion, but these approaches require massive computational resources. We focus on sketch generation as a more tractable subset of the general text-to-image problem, enabling high-quality results with limited compute. Our approach leverages the Google QuickDraw dataset containing 28$\times$28 pixel sketches across 50 categories. We design a Conditional VAE architecture where both the encoder and decoder are conditioned on CLIP text embeddings, allowing the model to learn a semantically meaningful latent space aligned with natural language descriptions. The encoder learns to map sketches to a latent distribution conditioned on text, while the decoder generates sketches from sampled latent vectors guided by the same text embeddings. Our model is trained using a combination of reconstruction loss and KL divergence, with images upscaled to 64$\times$64 pixels for better quality. Experimental results demonstrate that our approach can generate diverse, recognizable sketches conditioned on text prompts, bridging the gap between natural language and visual sketch representations. This work demonstrates that sketch generation can be achieved efficiently without requiring diffusion models or iterative optimization procedures, making it accessible for applications with limited computational resources.
+This paper presents a text-conditioned sketch generation system that combines Conditional Variational Autoencoders (C-VAE) with CLIP text embeddings. While state-of-the-art text-to-image models require massive computational resources, our approach focuses on sketch generation as a computationally feasible alternative using the Google QuickDraw dataset. We upscale sketches to 64$\times$64 pixels and design a C-VAE where both encoder and decoder are conditioned on CLIP embeddings. Our experiments demonstrate that enriching the dataset with synthetic multi-object combinations proved more effective than CLIP optimization techniques. The model successfully distinguishes between single and multi-object prompts, recognizes semantic equivalence across different phrasings, and correctly interprets basic numerical quantifiers within its training data. However, it struggles with zero-shot generalization to complex prompts or concepts not seen during training. Our results suggest that for resource-constrained sketch generation, focusing on dataset quality and diversity yields better results than complex optimization techniques. This work demonstrates that effective sketch generation can be achieved with limited computational resources, though with lower quality than stroke-based methods, offering a practical trade-off between quality and efficiency.
 \end{abstract}
 
 % ============================================================================
@@ -43,13 +43,13 @@ Text-to-image generation has emerged as one of the most exciting frontiers in ar
 
 However, these state-of-the-art text-to-image models come with significant computational requirements. Training models like DALL-E 2 requires massive datasets (hundreds of millions of image-text pairs), extensive GPU resources (thousands of GPU-hours), and sophisticated distributed training infrastructure. Even inference can be computationally expensive, requiring powerful GPUs and taking several seconds per image. This creates a barrier for researchers and practitioners with limited computational resources who want to explore text-conditioned image generation.
 
-\subsection{Motivation: Sketch Generation as a Tractable Problem}
+\subsection{Motivation: Sketch Generation as a Manageable Problem}
 
-In this work, we focus on \textbf{sketch generation} as a more tractable subset of the general text-to-image generation problem. Sketches offer several advantages that make them ideal for resource-constrained settings. First, sketches are binary or grayscale images with simple structures, requiring less model capacity than photorealistic images. Second, common sketch datasets use 28$\times$28 or 64$\times$64 pixels, significantly reducing computational costs compared to the 512$\times$512 or larger resolutions needed for detailed photorealistic images. Additionally, large-scale sketch datasets like Google QuickDraw provide millions of examples across diverse categories, offering rich training data. By focusing on sketches, we can achieve meaningful results with orders of magnitude less compute than full text-to-image models, while still addressing the core challenges of aligning natural language with visual representations.
+In this work, we focus on \textbf{sketch generation} as a more manageable subset of the general text-to-image generation problem. Sketches offer several advantages that make them ideal for resource-constrained settings. First, sketches are binary or grayscale images with simple structures, requiring less model capacity than photorealistic images. Second, common sketch datasets use 28$\times$28 or 64$\times$64 pixels, significantly reducing computational costs compared to the 512$\times$512 or larger resolutions needed for detailed photorealistic images. Additionally, large-scale sketch datasets like Google QuickDraw provide millions of examples across diverse categories, offering rich training data. By focusing on sketches, we can achieve meaningful results with orders of magnitude less compute than full text-to-image models, while still addressing the core challenges of aligning natural language with visual representations.
 
 \subsection{Our Approach}
 
-We propose a text-conditioned sketch generation system based on \textbf{Conditional Variational Autoencoders (C-VAE)} with \textbf{CLIP text embeddings}. Our approach combines the generative power of VAEs with the semantic richness of CLIP's language-vision alignment. We use pre-trained CLIP to extract 512-dimensional text embeddings that capture the semantic meaning of category descriptions. Using these embeddings, we design a C-VAE architecture where both encoder and decoder are conditioned on the text information, creating a semantically guided generative process. The model learns to generate sketches that align with text descriptions by optimizing reconstruction quality and latent space regularization during training. At inference time, we can generate novel sketches by sampling from the latent space conditioned on any text prompt, allowing flexible sketch generation from natural language descriptions.
+We propose a text-conditioned sketch generation system based on \textbf{Conditional Variational Autoencoders (C-VAE)} with \textbf{CLIP text embeddings}. Our approach combines the generative power of VAEs with the semantic richness of CLIP's language-vision alignment. We use pre-trained CLIP to extract 512-dimensional text embeddings that capture the semantic meaning of category descriptions. Using these embeddings, we design a C-VAE architecture where both encoder and decoder are conditioned on the text information, creating a semantically guided generative process. The model learns to generate sketches that align with text descriptions by optimizing reconstruction quality and latent space regularization during training. At inference time, we can generate novel sketches by sampling from the latent space conditioned on any text prompt, allowing flexible sketch generation from natural language descriptions. Our experiments demonstrate that this approach successfully generates recognizable sketches from text prompts, with dataset enrichment proving more effective than optimization techniques, though with lower visual quality than stroke-based methods.
 
 % ============================================================================
 % RELATED WORK
@@ -64,6 +64,8 @@ More recently, diffusion models like \textbf{DiffSketcher}~\cite{xing2023diffske
 
 Our work explores two complementary approaches: (1) A \textbf{Conditional VAE with CLIP embeddings} for efficient single-object sketch generation, offering fast inference through a single decoder pass; and (2) A \textbf{CLIP-guided optimization approach} for multi-object sketch generation that leverages a synthetic dataset of combined sketches. This dual approach balances efficiency with flexibility, making sketch generation accessible with limited computational resources.
 
+In comparison to some prior works, our approach using pixel-based VAEs produces results of lower quality than stroke-based methods like SketchRNN. This limitation likely stems from treating sketches as pixel images rather than as sequences of strokes, which better captures the inherent structure of hand-drawn content. However, our approach offers computational efficiency and straightforward integration with text embeddings, providing a practical trade-off between quality and resource requirements.
+
 % ============================================================================
 % DATA
 % ============================================================================
@@ -75,40 +77,23 @@ We use the \textbf{Google QuickDraw Dataset}~\cite{jongejan2016quickdraw}, a lar
 
 \subsection{Dataset Characteristics}
 
-The QuickDraw dataset encompasses over 50 million sketches distributed across 345 categories, making it one of the largest sketch datasets available. Each sketch is stored as a 28$\times$28 grayscale image with pixel values ranging from 0 to 255. The dataset exhibits remarkable diversity, with drawings contributed by users worldwide, thereby capturing a wide variety of drawing styles and interpretations of common objects. Since participants in the Quick, Draw! game were limited to 20 seconds per drawing, the sketches are characterized by their simplicity, focusing on essential features rather than elaborate details. This time constraint results in representations that highlight the most recognizable aspects of each object. The dataset's quality spans a spectrum from clearly recognizable sketches to ambiguous or incomplete drawings, authentically reflecting the natural variation found in real-world quick sketching scenarios.
-
-For our experiments, we selected a subset of \textbf{50 categories} from the full QuickDraw dataset, representing a diverse range of objects, animals, and concepts. Examples include everyday objects (apple, car, clock, house), animals (fish, rabbit), natural elements (cloud, star, tree), and more. This focused selection provides sufficient diversity to evaluate our model's ability to generate different types of sketches while keeping computational costs manageable.
+The QuickDraw dataset contains over 50 million sketches across 345 categories as 28$\times$28 grayscale images. For our experiments, we selected 10 diverse categories including everyday objects, animals, and natural elements.
 
 \subsection{Data Preprocessing}
 
-Our preprocessing pipeline transforms the raw QuickDraw sketches into a format suitable for model training. We begin by loading sketches from .npy files, with each file containing all examples for a specific category. To manage computational resources while maintaining sufficient training data, we limit our dataset to 10,000 samples per category, creating a balanced representation across all classes. We normalize the pixel values from the original range of [0, 255] to [0, 1] by dividing by 255, which is standard practice for neural network inputs. A key enhancement in our pipeline is upscaling the images from their original 28$\times$28 resolution to 64$\times$64 using bilinear interpolation, providing more spatial resolution and enabling the model to learn finer details and more complex features. Finally, we split the data into training and test sets with an 80\%-20\% ratio, stratified by category to ensure balanced representation in both sets.
+We limited the dataset to 5,000 samples per category, normalized pixel values to [0, 1], and upscaled images to 64$\times$64 resolution. Data was split 80\%-20\% for training and testing.
 
-The upscaling to 64$\times$64 pixels provides a better balance between computational efficiency and generation quality compared to the original 28$\times$28 resolution. This higher resolution allows the model to learn and generate more intricate sketch details and subtle features that would be lost at lower resolutions. The additional pixels create a richer learning space for the model while still remaining significantly more efficient than the 256$\times$256 or 512$\times$512 resolutions used in photorealistic image generation.
-
-\subsection{Synthetic Multi-Object Sketches}
-
-To enable the generation of sketches with multiple objects, we extended the dataset with synthetic combinations of sketches. We created a systematic procedure to generate sketches containing two objects from different categories. For each possible pair of categories (e.g., "apple and car", "house and tree"), we generated 10,000 synthetic sketches by combining individual sketches from each category. This process involved:
-
-\begin{enumerate}
-    \item Randomly selecting two sketches from different categories
-    \item Upscaling both sketches to 64$\times$64 resolution
-    \item Positioning the first object on the left side and the second object on the right side of the canvas
-    \item Applying random jitter (up to 10\% of image size) to the positions to create natural variations
-    \item Scaling each sketch to fit within its designated region
-\end{enumerate}
-
-This approach resulted in 45 new combined categories (all possible pairs from our 10 base categories), with each combined category containing 10,000 samples. The synthetic multi-object sketches maintain the same 64$\times$64 resolution as the single-object sketches, ensuring consistency during training. Figure \ref{fig:combined_samples} shows a comparison between the base dataset with single objects (top rows) and the synthetic combined dataset with pairs of objects (bottom rows).
 
 \begin{figure}[ht]
     \centering
-    \includegraphics[width=\textwidth]{dataset_comparison.png}
-    \caption{Comparison of base dataset (top two rows) and combined dataset with synthetic multi-object sketches (bottom two rows). The base dataset contains single objects like apple, house, fish, clock, and tree. The combined dataset shows pairs of objects such as "apple \& fish", "cloud \& fish", "house \& rabbit", etc. Each combined sketch contains two distinct objects positioned side by side with slight variations. These synthetic sketches enable the model to learn associations between multiple objects and corresponding text prompts.}
-    \label{fig:combined_samples}
+    \includegraphics[width=0.9\textwidth]{category_comparison.png}
+    \caption{Samples from the QuickDraw dataset.}
+    \label{fig:category_comparison}
 \end{figure}
 
 \subsection{Dataset Statistics}
 
-After preprocessing and including the synthetic multi-object sketches, our final dataset comprises approximately 550,000 sketches in total: 100,000 single-object sketches (10,000 samples per category across 10 categories) and 450,000 multi-object sketches (10,000 samples per combination across 45 category pairs). Following our 80\%-20\% split, the training set contains around 440,000 sketches, while the test set includes approximately 110,000 sketches. All images are standardized to 64$\times$64 pixels with a single grayscale channel. The combined 55 categories (10 single-object + 45 multi-object) provide a diverse range of concepts for the model to learn, creating a robust foundation for our text-to-sketch generation system capable of handling both single and multiple objects.
+Our final dataset comprises approximately 140,000 sketches: 50,000 single-object sketches (5,000 per category) and 90,000 multi-object sketches (2,000 per pair across 45 category pairs). All images are 64$\times$64 pixels with a single grayscale channel.
 
 % ============================================================================
 % METHODS
@@ -121,7 +106,7 @@ In this work, we explore two complementary approaches to text-conditioned sketch
 
 \begin{enumerate}
     \item \textbf{Approach 1: CLIP-Conditioned VAE} - A single-object sketch generation system that combines a Conditional Variational Autoencoder (C-VAE) with CLIP text embeddings
-    \item \textbf{Approach 2: CLIP Optimization with Synthetic Data} - A multi-object sketch generation system that uses CLIP-guided optimization and a synthetic dataset of combined sketches
+    \item \textbf{Approach 2: : CLIP-Conditioned VAE with CLIP Optimization and Synthetic Data} - A multi-object sketch generation system that uses CLIP-guided optimization and a synthetic dataset of combined sketches
 \end{enumerate}
 
 We first developed Approach 1 to generate high-quality single-object sketches efficiently. Then, to address the challenge of generating multiple objects in a single sketch, we developed Approach 2, which builds upon the first approach but incorporates synthetic training data and optimization techniques. This dual approach allows us to leverage the strengths of both methods: the efficiency and latent space structure of VAEs for single objects, and the flexibility of optimization-based approaches for multiple objects.
@@ -142,18 +127,14 @@ Our first approach uses a Conditional Variational Autoencoder (C-VAE) architectu
 
 \begin{figure}[ht]
     \centering
-    \includegraphics[width=\textwidth]{architecture.png}
-    \caption{Architecture of our text-conditioned sketch generation system. The model consists of an encoder $q_\phi(z|x,c)$ that maps an input sketch $x$ and CLIP text embedding $c$ to a latent distribution with parameters $\mu$ and $\sigma$. A latent vector $z$ is sampled using the reparameterization trick. The decoder $p_\theta(x|z,c)$ then generates a reconstructed sketch conditioned on both the latent vector and the same CLIP text embedding. During inference, we can generate new sketches by sampling random latent vectors and conditioning on any text prompt.}
+    \includegraphics[width=0.9\textwidth]{architecture.png}
+    \caption{Architecture of our text-conditioned sketch generation system.}
     \label{fig:architecture}
 \end{figure}
 
 \subsubsection{Encoder: $q_\phi(z|x,c)$}
 
-The encoder maps an input sketch $x \in \mathbb{R}^{1 \times 64 \times 64}$ and CLIP embedding $c \in \mathbb{R}^{512}$ to a latent distribution. The architecture processes the input through several stages. First, a series of convolutional layers extracts visual features from the sketch: Conv1 reduces the 64$\times$64$\times$1 input to 32$\times$32$\times$32 features (kernel=4, stride=2), followed by Conv2 producing 16$\times$16$\times$64 features, Conv3 yielding 8$\times$8$\times$128 features, and Conv4 generating 4$\times$4$\times$256 features. These features are flattened to a 4096-dimensional vector. 
-
-In parallel, the CLIP embeddings are processed through a small MLP with two linear layers (512$\rightarrow$256 and 256$\rightarrow$256, both with ReLU activations). The image features and projected CLIP embeddings are then concatenated, resulting in a 4352-dimensional vector (4096 + 256), which is passed through a fully connected layer with ReLU activation and dropout (0.2) to produce a 512-dimensional joint representation.
-
-Finally, two separate linear projections map this representation to the parameters of a latent Gaussian distribution: one produces the 128-dimensional mean vector $\mu$, and the other produces the 128-dimensional log-variance vector $\log\sigma^2$. These parameters define the posterior distribution $\mathcal{N}(\mu, \sigma^2 I)$ in the latent space.
+The encoder maps an input sketch and CLIP embedding to a latent distribution. The architecture consists of four convolutional layers with increasing filter counts (32, 64, 128, 256) and kernel size 4, stride 2, each followed by LeakyReLU activations. These layers progressively reduce spatial dimensions while extracting hierarchical features, from low-level edges to higher-level shapes. In parallel, CLIP embeddings are processed through a two-layer MLP (512→256→256) with ReLU activations to extract semantic features. These visual and semantic features are concatenated and passed through a fully connected layer with dropout (0.2) before projecting to the mean $\mu$ and log-variance $\log\sigma^2$ parameters of the latent Gaussian distribution.
 
 \subsubsection{Reparameterization Trick}
 
@@ -166,96 +147,55 @@ This allows gradients to flow through $\mu$ and $\sigma$ while maintaining stoch
 
 \subsubsection{Decoder: $p_\theta(x|z,c)$}
 
-The decoder transforms a latent vector $z \in \mathbb{R}^{128}$ and CLIP embedding $c \in \mathbb{R}^{512}$ into a reconstructed sketch. Similar to the encoder, the CLIP embedding is first processed through a two-layer MLP (512$\rightarrow$256$\rightarrow$256 with ReLU activations). The processed embedding is then concatenated with the latent vector to form a 384-dimensional vector (128 + 256). This combined representation passes through two fully connected layers with ReLU activations (384$\rightarrow$512$\rightarrow$4096), gradually expanding the dimensionality.
-
-The resulting 4096-dimensional vector is reshaped into a 4$\times$4$\times$256 spatial representation, preparing it for the spatial upsampling process. A series of transposed convolutional layers (deconvolutions) progressively increase the spatial dimensions: DeConv1 expands to 8$\times$8$\times$128, DeConv2 to 16$\times$16$\times$64, DeConv3 to 32$\times$32$\times$32, and finally DeConv4 produces the output sketch at 64$\times$64$\times$1 resolution. All deconvolutional layers use kernel size 4 and stride 2. The final layer applies a sigmoid activation function to ensure pixel values are constrained to the [0, 1] range, matching our normalized training data.
+The decoder transforms a latent vector and CLIP embedding into a reconstructed sketch. The CLIP embedding is processed through a two-layer MLP (512→256→256) with ReLU activations, similar to the encoder. This processed embedding is concatenated with the latent vector and expanded through two fully connected layers (384→512→4096) with ReLU activations. The resulting vector is reshaped into a 4×4×256 spatial representation, serving as the foundation for upsampling. Four transposed convolutional layers (deconvolutions) with decreasing filter counts (128, 64, 32, 1) and kernel size 4, stride 2 progressively increase spatial dimensions from 4×4 to 64×64. Each layer except the last uses ReLU activations, while the final layer applies a sigmoid to constrain pixel values to [0,1].
 
 \subsection{Loss Function}
 
-The VAE is trained by maximizing the Evidence Lower Bound (ELBO):
-\[
-\mathcal{L} = \mathbb{E}_{q_\phi(z|x,c)}[\log p_\theta(x|z,c)] - \text{KL}(q_\phi(z|x,c) \| p(z))
-\]
-
-In practice, we minimize the negative ELBO, which decomposes into two terms:
-
-\subsubsection{Reconstruction Loss}
-
-We use Binary Cross-Entropy (BCE) loss for reconstruction, which is well-suited for images with values in [0, 1]:
-\[
-\mathcal{L}_{\text{recon}} = -\sum_{i} \left[ x_i \log(\hat{x}_i) + (1-x_i) \log(1-\hat{x}_i) \right]
-\]
-where $x$ is the original image and $\hat{x}$ is the reconstruction.
-
-\subsubsection{KL Divergence}
-
-The KL divergence between the learned posterior $q_\phi(z|x,c)$ and prior $p(z) = \mathcal{N}(0, I)$ has a closed form:
-\[
-\mathcal{L}_{\text{KL}} = -\frac{1}{2} \sum_{j=1}^{128} \left( 1 + \log \sigma_j^2 - \mu_j^2 - \sigma_j^2 \right)
-\]
-
-\subsubsection{Total Loss ($\beta$-VAE)}
-
-Following the $\beta$-VAE framework, we weight the KL term:
+The VAE is trained by maximizing the Evidence Lower Bound (ELBO), which combines reconstruction loss and KL divergence:
 \[
 \mathcal{L}_{\text{total}} = \mathcal{L}_{\text{recon}} + \beta \cdot \mathcal{L}_{\text{KL}}
 \]
 
-We use $\beta = 1.0$ in our experiments, corresponding to the standard VAE objective. Higher values of $\beta$ encourage better disentanglement in the latent space at the cost of reconstruction quality.
+We use Binary Cross-Entropy (BCE) for reconstruction loss: $\mathcal{L}_{\text{recon}} = -\sum_{i} [ x_i \log(\hat{x}_i) + (1-x_i) \log(1-\hat{x}_i) ]$, where $x$ is the original image and $\hat{x}$ is the reconstruction. The KL divergence term regularizes the latent space: $\mathcal{L}_{\text{KL}} = -\frac{1}{2} \sum_{j} ( 1 + \log \sigma_j^2 - \mu_j^2 - \sigma_j^2 )$. We set $\beta = 1.0$ in our experiments, balancing reconstruction quality with latent space structure.
 
 \subsection{Training Details}
 
 \subsubsection{Optimization and Parameters}
 
-We trained our model using the Adam optimizer with a learning rate of $10^{-3}$ and a batch size of 128. To improve convergence over longer training runs, we implemented a learning rate scheduler (ReduceLROnPlateau) that reduces the learning rate by half when validation loss plateaus for 3 consecutive epochs. Training ran for 20 epochs, with early stopping after 5 epochs of no improvement in validation loss. The latent space dimension was set to 64, providing a good balance between representational capacity and model complexity while reducing the risk of overfitting.
+We used Adam optimizer (lr=$10^{-3}$, batch size=128) with a learning rate scheduler and early stopping. The latent space dimension was set to 64 to balance capacity and complexity.
 
-\subsubsection{Weighted Sampling for Balanced Training}
-
-To ensure the model learns to distinguish clearly between single-object and multi-object prompts, we implemented a weighted sampling approach during training. Single-object categories were assigned a weight of 3.0, while multi-object categories had a weight of 1.0. This weighting scheme means that during training, single-object examples are sampled three times more frequently than multi-object examples. This approach helps prevent the model from confusing single-object prompts (e.g., "a sketch of a tree") with multi-object outputs, ensuring that when a user requests a single object, the model doesn't mistakenly generate multiple objects.
-
-\subsubsection{Data Augmentation}
-
-To improve model robustness and generalization, we implemented several data augmentation techniques during training:
-\begin{itemize}
-    \item Random horizontal flips (50\% probability)
-    \item Random rotations between -15° and 15° (50\% probability)
-    \item Random translations up to 10\% of image size (50\% probability)
-\end{itemize}
-
-These augmentations increase the effective size of the training dataset and help the model learn invariances to common transformations.
 
 \subsubsection{Computational Requirements}
 
-All experiments were conducted on a single NVIDIA GPU (Tesla T4 or equivalent), with a complete training run taking approximately 4-5 hours for 50 epochs. This relatively modest computational requirement demonstrates the practicality of our approach compared to more resource-intensive methods like diffusion models.
+All experiments were conducted on a single NVIDIA GPU, demonstrating the practicality of our approach compared to more resource-intensive methods like diffusion models.
 
 \begin{figure}[ht]
     \centering
-    \includegraphics[width=\textwidth]{training_loss.png}
-    \caption{Training progress over 20 epochs showing the convergence of our model. Left: Total loss decreases steadily for both training and test sets, indicating good generalization. Middle: Reconstruction loss shows the model's improving ability to accurately reproduce input sketches. Right: KL divergence increases as the model learns a more structured latent space while maintaining a balance with reconstruction quality.}
+    \includegraphics[width=0.9\textwidth]{training_loss.png}
+    \caption{Training progress over 20 epochs.}
     \label{fig:training_loss}
 \end{figure}
 
-\subsection{Inference for Approach 1: Single-Object Generation}
+\subsection{Inference Process}
 
-At inference time, our C-VAE model enables efficient generation of single-object sketches through a straightforward process. First, we extract the CLIP embedding $c$ for the desired text prompt using the pre-trained CLIP text encoder. Next, we sample a latent vector $z \sim \mathcal{N}(0, I)$ from the standard normal prior distribution. The sketch is then generated by passing this latent vector and the CLIP embedding through the decoder: $\hat{x} = p_\theta(x|z,c)$. 
+Our system uses different strategies based on the prompt type. For single objects, the C-VAE approach extracts the CLIP embedding, samples a latent vector, and generates the sketch in a single decoder pass. For multiple objects, we use CLIP-conditioned VAE with optimization to iteratively refine the sketch. The appropriate method is selected automatically based on the prompt content.
 
-This generation process is remarkably efficient, requiring only milliseconds per image since it involves just a single forward pass through the decoder, without any iterative refinement or optimization steps. To create diverse variations of the same concept, we can generate multiple samples by repeating the sampling and decoding steps with different random latent vectors while using the same text embedding.
-
-\subsection{Approach 2: CLIP Optimization with Synthetic Data for Multi-Object Generation}
+\subsection{Approach 2: CLIP-Conditioned VAE with CLIP Optimization and Synthetic Data for Multi-Object Generation}
 
 While our first approach works well for single-object sketches, generating multiple objects in a coherent composition presents additional challenges. Our second approach addresses these challenges through two key innovations: (1) a synthetic dataset of combined sketches, and (2) a CLIP-guided optimization process.
 
 \subsubsection{Synthetic Multi-Object Dataset}
 
-To enable multi-object sketch generation, we created a synthetic dataset by systematically combining pairs of single-object sketches. For each possible pair of categories (e.g., "apple and car", "house and tree"), we generated 10,000 synthetic sketches by:
+We created a synthetic dataset by combining pairs of single-object sketches onto a single canvas. For each category pair, we generated 2,000 synthetic sketches with varied positioning.
 
-\begin{itemize}
-    \item Randomly selecting two sketches from different categories
-    \item Positioning them side-by-side on a 64$\times$64 canvas with random jitter
-    \item Scaling each sketch to fit within its designated region
-\end{itemize}
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.9\textwidth]{unified_dataset_row.png}
+    \caption{Synthetic multi-object sketches.}
+    \label{fig:unified_dataset}
+\end{figure}
 
-This approach resulted in 45 new combined categories (all possible pairs from our 10 base categories), with each combined category containing 10,000 samples. These synthetic multi-object sketches provided the training data needed for our model to learn the relationship between multi-object text prompts and corresponding visual representations.
+This approach created 45 new combined categories (all possible pairs from our 10 base categories), providing training data for multi-object text prompts.
 
 \subsubsection{CLIP-Guided Optimization}
 
@@ -263,18 +203,25 @@ For multi-object generation, we implemented a CLIP-guided optimization process t
 
 \begin{figure}[ht]
     \centering
-    \includegraphics[width=\textwidth]{architecture_2.png}
-    \caption{CLIP-guided optimization for multi-object sketch generation. Starting with an initial sketch, we compute the CLIP similarity between the sketch and the text prompt, then iteratively update the sketch pixels to maximize this similarity. This optimization process allows the system to generate sketches containing multiple objects arranged in a coherent composition.}
+    \includegraphics[width=0.9\textwidth]{architecture_2.png}
+    \caption{CLIP-guided optimization process.}
     \label{fig:architecture_2}
 \end{figure}
 
-This optimization process works by treating the generated sketch as a differentiable input to the CLIP image encoder. We compute the cosine similarity between the CLIP embeddings of the sketch and the text prompt, then backpropagate the gradients to update the sketch pixels directly. This approach allows the system to make fine adjustments to the sketch that increase its semantic alignment with complex text descriptions involving multiple objects.
+This process treats the sketch as a differentiable input to CLIP, computing similarity between sketch and text embeddings and updating pixels to maximize this similarity.
 
 \subsubsection{CLIP Finetuning for Sketch Domain}
 
 To address the domain gap between CLIP's training data (which primarily consists of photographic images) and our sketch data, we performed finetuning of the CLIP model specifically on our 64$\times$64 sketch dataset. This finetuning process adapted CLIP's visual encoder to better understand the simplified, abstract nature of hand-drawn sketches.
 
-The finetuning was conducted using a contrastive learning approach, where pairs of sketches and their corresponding text descriptions were used to update CLIP's parameters. We froze most of the model weights but allowed the final layers to adapt to the sketch domain. This domain-specific adaptation significantly improved CLIP's ability to measure semantic similarity between sketches and text, which in turn enhanced the effectiveness of the optimization process for multi-object generation.
+We used contrastive learning to finetune CLIP, updating only the final layers. Despite these efforts, the CLIP optimization approach did not significantly improve results compared to the VAE with enriched dataset, suggesting data quality matters more than optimization techniques for low-resolution sketches.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.9\textwidth]{unified_training_curves.png}
+    \caption{Training curves for our multi-object generation approach.}
+    \label{fig:unified_training_curves}
+\end{figure}
 
 
 % ============================================================================
@@ -294,8 +241,8 @@ One of the key advantages of our VAE-based approach is its ability to learn a st
 
 \begin{figure}[ht]
     \centering
-    \includegraphics[width=\textwidth]{interpolation_apple_to_car.png}
-    \caption{Latent space interpolation between "apple" and "car" categories. The smooth transition demonstrates that our model has learned a continuous and semantically meaningful latent space. Starting from a circular apple shape (left), the interpolation gradually transforms the sketch, first flattening the bottom of the apple, then extending the sides, and finally developing the characteristic shape of a car (right).}
+    \includegraphics[width=0.9\textwidth]{interpolation_apple_to_car.png}
+    \caption{Latent space interpolation between "apple" and "car" categories.}
     \label{fig:interpolation}
 \end{figure}
 
@@ -307,8 +254,8 @@ Our C-VAE model successfully generates diverse single-object sketches conditione
 
 \begin{figure}[ht]
     \centering
-    \includegraphics[width=\textwidth]{house_samples.png}
-    \caption{Generated samples for the text prompt "a sketch of a house" using our C-VAE approach. The model produces diverse variations while maintaining the key characteristics of houses, such as triangular roofs, rectangular structures, and door/window elements. This diversity demonstrates that the model has learned the distribution of house sketches rather than simply memorizing training examples.}
+    \includegraphics[width=0.9\textwidth]{house_samples.png}
+    \caption{Generated samples for "a sketch of a house".}
     \label{fig:house_samples}
 \end{figure}
 
@@ -334,7 +281,7 @@ To evaluate how different text descriptions affect the generated sketches, we co
         \caption{House category with different text prompts}
     \end{subfigure}
     
-    \caption{Comparison of generated sketches using different text prompts with our C-VAE approach. Each image shows samples generated with various prompts for the same category. For cars (top), prompts include "A drawing of a car", "A sketch of a car", "A sketch of an automobile", etc. For houses (bottom), prompts include "A drawing of a house", "A sketch of a house", "A sketch of a home", etc. The variations across different prompts demonstrate the model's sensitivity to nuanced textual descriptions.}
+    \caption{Sketches generated using varied text prompts.}
     \label{fig:prompt_comparison}
 \end{figure}
 
@@ -342,75 +289,77 @@ The results demonstrate that our C-VAE model successfully recognizes different t
 
 \subsection{Approach 2: Multi-Object Generation Results}
 
-\subsubsection{CLIP Optimization Performance}
-
-Our second approach, combining synthetic training data with CLIP-guided optimization, successfully generates sketches containing multiple objects. Figure \ref{fig:multi_object_generation} shows examples of generated sketches for various multi-object prompts.
-
-\begin{figure}[ht]
-    \centering
-    \includegraphics[width=\textwidth]{multi_object_generation.png}
-    \caption{Generated sketches for multi-object text prompts using our CLIP optimization approach. Each row shows different samples generated for the same prompt: "a sketch of a house and a tree" (top row), "a sketch of an apple and a car" (middle row), and "a sketch of a fish and a star" (bottom row). The model successfully generates recognizable sketches containing both requested objects, positioned appropriately within the image, similar to the synthetic combined sketches shown in Figure \ref{fig:combined_samples}.}
-    \label{fig:multi_object_generation}
-\end{figure}
-
-The results demonstrate that our CLIP optimization approach can successfully generate sketches containing multiple objects when prompted with descriptions like "a sketch of a house and a tree" or "a sketch of an apple and a car." The model correctly positions the objects relative to each other, creating coherent compositions that reflect the semantic meaning of the text prompts. This capability extends the utility of our system beyond single-object generation, allowing for more complex and creative sketch compositions.
+We conducted a comprehensive evaluation of our unified model's ability to understand different types of text prompts. The following experiments demonstrate the model's capabilities in distinguishing object counts, understanding semantic variations, and interpreting numerical concepts.
 
 \subsubsection{Single vs. Multi-Object Distinction}
 
-We evaluated the system's ability to distinguish between single-object and multi-object prompts across both approaches. Figure \ref{fig:prompt_distinction} shows a comparison of generated sketches for single-object prompts versus multi-object prompts.
+A fundamental capability of our model is distinguishing between single and multiple objects in text prompts. Figure \ref{fig:single_vs_two} shows the model's response to the prompts "a house with a tree" versus "a house".
 
 \begin{figure}[ht]
     \centering
-    \includegraphics[width=\textwidth]{prompt_distinction.png}
-    \caption{Comparison of generated sketches for single-object versus multi-object prompts. The C-VAE approach (left) correctly generates a single object when prompted with "a sketch of a house", while the CLIP optimization approach (right) successfully generates multiple objects when prompted with "a sketch of a house and a tree". This demonstrates our system's ability to understand the difference between single-object and multi-object descriptions and apply the appropriate generation method.}
-    \label{fig:prompt_distinction}
+    \includegraphics[width=0.9\textwidth]{1._single_vs_two_objects.png}
+    \caption{Single vs. Two Objects Test: The model correctly generates two distinct objects (house and tree) when prompted with "a house with a tree" (top row), while generating only a single house when prompted with "a house" (bottom row). This demonstrates the model's ability to parse the prompt structure and generate the appropriate number of objects.}
+    \label{fig:single_vs_two}
 \end{figure}
 
-By using the C-VAE approach for single-object generation and the CLIP optimization approach for multi-object generation, our system can effectively handle both types of prompts. When prompted with "a sketch of a house," the system uses the C-VAE to generate a single house without additional objects. Conversely, when prompted with "a sketch of a house and a tree," it uses the CLIP optimization approach to generate both objects in the same sketch. This distinction is crucial for providing users with predictable and accurate results based on their text descriptions.
+The results clearly demonstrate that our model understands the distinction between single and multi-object prompts. When given "a house with a tree," it consistently generates two distinct objects—a house and a tree—positioned side by side. Conversely, with the prompt "a house," it generates only a single house object centered in the image. This shows that the model has learned to parse the structure of text prompts and generate the appropriate number of objects accordingly.
+
+\subsubsection{Semantic Understanding}
+
+We tested the model's ability to understand semantic equivalence in different phrasings. Figure \ref{fig:semantic_understanding} compares generations for "an apple with a tree" versus "a red fruit with a tall plant".
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.9\textwidth]{2._semantic_understanding.png}
+    \caption{Semantic Understanding Test: The model generates similar outputs for "an apple with a tree" (top row) and "a red fruit with a tall plant" (bottom row), despite the different wording. This demonstrates CLIP's ability to understand semantic relationships and synonyms, enabling the model to respond appropriately to varied descriptions of the same concept.}
+    \label{fig:semantic_understanding}
+\end{figure}
+
+Remarkably, the model produces similar outputs for both prompts despite their different wording. This demonstrates that our approach leverages CLIP's semantic understanding capabilities, allowing the model to recognize that "apple" and "red fruit" refer to similar concepts, as do "tree" and "tall plant". This semantic flexibility is crucial for a natural language interface, as it allows users to describe objects in various ways while still obtaining consistent results.
+
+\subsubsection{Same Objects Count}
+
+We evaluated the model's ability to understand quantity specifications in prompts. Figure \ref{fig:same_objects_count} shows the difference between "two trees" and "a tree".
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.9\textwidth]{5._same_objects_count.png}
+    \caption{Same Objects Count Test: The model correctly generates two tree objects when prompted with "two trees" (top row), compared to a single tree when prompted with "a tree" (bottom row).}
+    \label{fig:same_objects_count}
+\end{figure}
+
+The results show that our model successfully interprets numerical quantifiers. When prompted with "two trees," it consistently generates two tree objects positioned side by side. In contrast, "a tree" prompts result in a single, centered tree. This demonstrates that the model has learned to associate numerical words with the corresponding quantity of objects to generate, a capability that extends beyond simply recognizing object categories.
+
+\subsubsection{Counting Understanding}
+
+To further test numerical understanding, we compared "two houses" with "three houses" to see if the model could generalize beyond its training data. Figure \ref{fig:counting_understanding} shows these results.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.9\textwidth]{8._counting_understanding.png}
+    \caption{Counting Understanding Test: When prompted with "two houses" (top row), the model correctly generates two houses. Interestingly, when prompted with "three houses" (bottom row), the model still generates only two houses, revealing a limitation in generalizing beyond the training data which contained only single-object and two-object examples.}
+    \label{fig:counting_understanding}
+\end{figure}
+
+This experiment reveals both capabilities and limitations of our approach. The model correctly generates two houses when prompted with "two houses." However, when prompted with "three houses," it still generates only two houses. This limitation stems from our training data, which only included examples with one or two objects. The model has learned the concept of "two" but cannot generalize to "three" without appropriate training examples. This finding highlights the importance of diverse training data for developing more flexible generative systems.
+
+These results collectively demonstrate that our unified model has developed a nuanced understanding of text prompts, including object counts, semantic variations, and spatial relationships. The model successfully distinguishes between single and multi-object descriptions, recognizes semantic equivalence across different phrasings, and correctly interprets basic numerical quantifiers within the bounds of its training data. These capabilities enable a flexible and intuitive interface for sketch generation through natural language.
 
 
 \subsection{Limitations}
 
-Despite promising results, our approaches have several limitations:
-
-\begin{itemize}[leftmargin=*]
-    \item \textbf{Approach 1 (C-VAE):}
-    \begin{itemize}
-        \item Occasionally produces blurry or ambiguous sketches, especially for complex categories
-        \item Limited to single-object generation only
-        \item Generation quality is constrained by the 64×64 resolution and single-channel representation
-    \end{itemize}
-    \item \textbf{Approach 2 (CLIP Optimization):}
-    \begin{itemize}
-        \item Currently limited to exactly two objects and specific positioning (left-right arrangement)
-        \item Cannot yet handle more complex spatial relationships (e.g., "a star above a house" or "a small apple inside a large circle")
-        \item The synthetic data generation approach doesn't account for natural occlusion or interaction between objects
-        \item Computationally more expensive than Approach 1 due to the iterative optimization process
-    \end{itemize}
-    \item \textbf{Common limitations:}
-    \begin{itemize}
-        \item Limited understanding of attributes (size, color, style) compared to state-of-the-art text-to-image systems
-        \item Both approaches are constrained by the 64×64 resolution and single-channel representation
-        \item The current implementation requires manually selecting which approach to use based on the prompt type
-    \end{itemize}
-\end{itemize}
+Our approach faces several limitations despite its promising results. The 64$\times$64 pixel resolution constrains detail in generated sketches, while computational constraints prevented using larger models that might yield better results. CLIP optimization showed limited effectiveness for low-resolution sketches compared to dataset enrichment, suggesting that pixel-based representations may not fully leverage CLIP's capabilities. The restricted dataset scope of 10 categories limited concept diversity, and the model struggled with zero-shot generalization to unseen concepts and numerical understanding beyond its training patterns. These limitations highlight the inherent trade-offs made for computational efficiency in our approach.
 
 % ============================================================================
 % CONCLUSION
 % ============================================================================
 \section{Conclusion}
 
-In this work, we presented two complementary approaches to text-conditioned sketch generation: (1) a Conditional Variational Autoencoder (C-VAE) with CLIP text embeddings for single-object generation, and (2) a CLIP-guided optimization approach with synthetic training data for multi-object generation. Together, these approaches successfully bridge the gap between text and visual representations in a computationally efficient manner.
+Our research demonstrates that text-conditioned sketch generation can be achieved with limited computational resources, though with important trade-offs. Our pixel-based C-VAE approach with CLIP embeddings successfully generates recognizable sketches from text prompts but produces results of lower visual quality compared to stroke-based methods like SketchRNN discussed in our related work section. The stroke-based approaches better capture the inherent structure and flow of hand-drawn content by modeling sketches as sequences of pen movements rather than pixel arrays.
 
-Our first approach demonstrated the effectiveness of C-VAEs for generating high-quality single-object sketches with a structured latent space that enables meaningful interpolations between concepts. This approach offers fast generation through a single forward pass, making it ideal for applications requiring real-time interaction.
+Despite this quality gap, our experiments yielded several valuable insights. First, dataset enrichment with synthetic multi-object examples proved significantly more effective than CLIP optimization techniques, suggesting that data quality and diversity are more important than optimization methods for resource-constrained generation. Second, our model demonstrated impressive semantic understanding, successfully distinguishing between single and multi-object prompts and recognizing semantic equivalence across different phrasings. However, it struggled with zero-shot generalization to complex prompts or concepts not seen during training.
 
-Our second approach addressed the more challenging task of multi-object generation. By creating a synthetic dataset of combined sketches and implementing a CLIP-guided optimization process, we enabled the system to generate sketches containing multiple objects based on text prompts. This capability extends the expressiveness and utility of our system, allowing users to create more complex visual compositions through simple text descriptions.
-
-Our experiments demonstrated that the combined system can successfully distinguish between single-object prompts (e.g., "a sketch of a house") and multi-object prompts (e.g., "a sketch of a house and a tree"), applying the appropriate generation method in each case. This distinction is crucial for providing users with predictable and accurate results based on their text descriptions.
-
-While both approaches have limitations, particularly in handling complex spatial relationships and more than two objects, they provide a strong foundation for future work in this direction. Potential extensions include supporting more objects per sketch, incorporating spatial relationships, and exploring more complex interactions between objects.
-
-The ability to generate both single-object and multi-object sketches from text descriptions has broad applications in rapid prototyping, design, education, and creative tools. By enabling users to quickly visualize both individual objects and combinations of objects through simple text prompts, our system can serve as a valuable tool for ideation and communication across various domains.
+These findings highlight an important direction for future work: combining the computational efficiency of our approach with the structural understanding of stroke-based methods. Future research could explore hybrid architectures, higher resolutions, more diverse categories, and improved techniques for zero-shot generalization to bridge this gap while maintaining accessibility for researchers with limited computational resources.
 
 % ============================================================================
 % CODE
@@ -420,12 +369,10 @@ The ability to generate both single-object and multi-object sketches from text d
 The complete code for this project, including model implementation, training scripts, and generation tools, is available at:
 
 \begin{center}
-\texttt{[Your GitHub Repository URL]}
+\texttt{https://github.com/roeilevinson-tau/sketch\_generation}
 \end{center}
 
-The repository contains a comprehensive set of code files and documentation for reproducing our results. This includes the model architecture implementation (\texttt{cvae\_clip.py}), the complete training pipeline (\texttt{train.py}), utilities for CLIP embedding extraction (\texttt{clip\_embeddings.py}), and a custom QuickDraw dataset loader (\texttt{quickdraw\_dataset.py}). For inference and visualization, we provide generation scripts (\texttt{generate\_samples.py}) and tools for latent space visualization (\texttt{visualize\_latent\_space.py}). To facilitate easy setup, the repository also includes detailed requirements and setup instructions in \texttt{requirements.txt} and \texttt{README.md} files.
 
-All code is released under [specify license] to facilitate reproducibility and future research.
 
 % ============================================================================
 % REFERENCES

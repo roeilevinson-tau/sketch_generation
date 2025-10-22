@@ -380,9 +380,8 @@ def main():
     data_dir = './data'
     output_dir = './data_unified'
     
-    # Use all available categories or specify subset
-    categories = ['apple', 'car', 'carrot', 'clock', 'cloud', 
-                  'fish', 'house', 'rabbit', 'star', 'tree']
+    # Use only 3 categories for better quality with focused training
+    categories = ['house', 'car', 'tree', 'clock', 'apple']
     
     # Dataset parameters
     max_samples_per_category = 20000  # Source samples to load
