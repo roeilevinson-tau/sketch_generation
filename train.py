@@ -292,12 +292,17 @@ def main():
     print('='*80)
     print('Loading QuickDraw Dataset')
     print('='*80)
+    
+    # Fix for Windows multiprocessing issue
+    import platform
+    num_workers = 0 if platform.system() == 'Windows' else 4
+    
     train_loader, test_loader, categories = create_quickdraw_dataloaders(
         data_dir='./data',
         train_split=0.8,
         batch_size=batch_size,
         max_samples_per_category=max_samples_per_category,
-        num_workers=4,
+        num_workers=num_workers,
         seed=seed,
         image_size=image_size
     )
